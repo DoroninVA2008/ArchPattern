@@ -1,4 +1,4 @@
-import type { StateNode, StateMachineSchema } from '../types/stateMachine'
+import type { StateNode, StateMachineSchema } from '../types/StateMachine'
 
 export interface Prototype<T> {
   clone(): T;

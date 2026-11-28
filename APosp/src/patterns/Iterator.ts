@@ -1,4 +1,4 @@
-import type { StateMachineSchema, StateNode, Transition } from '../types/stateMachine'
+import type { StateMachineSchema, StateNode, Transition } from '../types/StateMachine'
 
 export interface IIterator<T> {
   current(): T | null;

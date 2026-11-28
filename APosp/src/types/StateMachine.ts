@@ -16,13 +16,16 @@ export interface Transition {
 }
 
 export interface StateMachineSchema {
+  version?: string;
   initialStateId: string;
   states: StateNode[];
   transitions: Transition[];
 }
 
-export interface ProcessResult {
-  state: StateNode;
-  outgoing: OutgoingMessage;
-  processedBy: 'LEGACY_ENGINE' | 'MODERN_ENGINE';
+export interface ApiPublishResponse {
+  success: boolean;
+  version: string;
+  message: string;
+  schema?: StateMachineSchema;
+  source: 'MOCK_BACKEND' | 'REAL_BACKEND';
 }

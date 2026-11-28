@@ -1,4 +1,4 @@
-import type { StateMachineSchema } from '../types/stateMachine'
+import type { StateMachineSchema } from '../types/StateMachine'
 
 export const initialMockSchema: StateMachineSchema = {
   initialStateId: '1',
