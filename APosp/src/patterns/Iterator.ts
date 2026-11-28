@@ -1,53 +1,32 @@
-import type { StateMachineSchema, StateNode, Transition } from '../types/StateMachine'
+import type { StateMachine, StateIt, Transition } from '../types/StateMachine'
 
-export interface IIterator<T> {
-  current(): T | null;
-  next(event?: string): T | null;
-  hasNext(): boolean;
-  reset(): void;
-}
+export class Iterator {
+    private schema: StateMachine
+    private currentStateId: string
 
-export class StateMachineIterator implements IIterator<StateNode> {
-  private schema: StateMachineSchema;
-  private currentStateId: string;
+    constructor(schema: StateMachine) {
+        this.schema = schema
+        this.currentStateId = schema.initialStateId
+    }
 
-  constructor(schema: StateMachineSchema) {
-    this.schema = schema;
-    this.currentStateId = schema.initialStateId;
-  }
+    public current(): StateIt | null {
+        return this.schema.states.find((s) => s.id === this.currentStateId) || null
+    }
 
-  // Получить текущее состояние
-  public current(): StateNode | null {
-    return this.schema.states.find((s) => s.id === this.currentStateId) || null;
-  }
+    public getAvailableTransitions(): Transition[] {
+        return this.schema.transitions.filter((t) => t.from === this.currentStateId)
+    }
 
-  // Найти доступные переходы из текущего состояния
-  public getAvailableTransitions(): Transition[] {
-    return this.schema.transitions.filter((t) => t.from === this.currentStateId);
-  }
+    public next(event: string): StateIt | null {
+        const found = this.getAvailableTransitions().find((t) => t.event === event)
 
-  // Проверить, можно ли сделать следующий шаг
-  public hasNext(): boolean {
-    return this.getAvailableTransitions().length > 0;
-  }
+        if (!found) return null;
 
-  // Перейти к следующему состоянию (по конкретному событию или по первому доступному пути)
-  public next(event?: string): StateNode | null {
-    const transitions = this.getAvailableTransitions();
-    if (transitions.length === 0) return null;
+        this.currentStateId = found.to;
+        return this.current();
+    }
 
-    const targetTransition = event
-      ? transitions.find((t) => t.event === event)
-      : transitions[0];
-
-    if (!targetTransition) return null;
-
-    this.currentStateId = targetTransition.to;
-    return this.current();
-  }
-
-  // Сброс в начальное состояние
-  public reset(): void {
-    this.currentStateId = this.schema.initialStateId;
-  }
+    public reset(): void {
+        this.currentStateId = this.schema.initialStateId
+    }
 }
