@@ -71,7 +71,14 @@ setSchema(updated);
         return (
           <div
             key={st.id}
-            style={{ background: isCurrent ? '#dcfce7' : isAvailable ? '#dbeafe' : '#ffffff' }}
+            style={{
+  background: isCurrent ? '#dcfce7' : isAvailable ? '#dbeafe' : '#ffffff',
+  color: '#0f172a',
+  padding: '8px 12px',
+  margin: '6px 0',
+  borderRadius: '6px',
+}}
+
           >
             {st.id} — {st.name} Outgoing: ({st.outGo.id}: {st.outGo.message})
           </div>

@@ -29,7 +29,6 @@ export class Strangler {
     }
 
     async publishSchema(newSchema: StateMachine): Promise<string> {
-        this.currentSchema = newSchema;
         const exists = newSchema.states.some((s) => s.id === newSchema.initialStateId)
         const backendPayload = {
   id: 'custom-machine',
@@ -45,6 +44,7 @@ export class Strangler {
         if (!exists) {
             throw new Error('Начальное состояние не найдено!')
         } 
+        this.currentSchema = newSchema;
 
         if (this.useRealApi) {
             const res = await fetch('/api/admin/schemas', {
@@ -57,7 +57,6 @@ if (!res.ok) {
   const errData = await res.json().catch(() => ({}));
   throw new Error(errData.message || `Ошибка сервера: ${res.status}`);
 }
-
         }
 
             return 'Схема успешно опубликована!';

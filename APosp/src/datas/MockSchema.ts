@@ -1,4 +1,4 @@
-import type { StateMachine } from '../types/StateMachine';
+import type { StateMachine } from '../types/StateMachine'
 
 export const MockSchema: StateMachine = {
   version: '1.0',
@@ -35,4 +35,4 @@ export const MockSchema: StateMachine = {
     { from: '3', to: '2', event: 'Click_Exit' },
     { from: '2', to: '1', event: 'Log_In' },
   ],
-};
+}
