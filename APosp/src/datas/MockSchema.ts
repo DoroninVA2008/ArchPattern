@@ -1,5 +1,7 @@
 import type { StateMachine } from '../types/StateMachine'
 
+export var ApiServer = 'http://localhost:8080'
+
 export const MockSchema: StateMachine = {
   version: '1.0',
   initialStateId: '1',

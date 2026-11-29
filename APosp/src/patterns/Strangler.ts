@@ -1,5 +1,5 @@
 import type { StateMachine } from '../types/StateMachine'
-import { MockSchema } from '../datas/MockSchema'
+import { MockSchema, ApiServer } from '../datas/MockSchema'
 
 export class Strangler {
     private useRealApi: boolean = false
@@ -16,7 +16,7 @@ export class Strangler {
 
     async getSchema(): Promise<StateMachine> {
         if (this.useRealApi === true) {
-            const res = await fetch('/api/admin/schemas/latest') 
+            const res = await fetch(`${ApiServer}/api/admin/schemas/latest`) 
                 const meta = await res.json();
                 return {
   ...this.currentSchema,
@@ -47,7 +47,7 @@ export class Strangler {
         this.currentSchema = newSchema;
 
         if (this.useRealApi) {
-            const res = await fetch('/api/admin/schemas', {
+            const res = await fetch(`${ApiServer}/api/admin/schemas`, {
   method: 'POST',
   headers: { 'Content-Type': 'application/json' },
   body: JSON.stringify(backendPayload),
