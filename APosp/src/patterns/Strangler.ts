@@ -3,6 +3,7 @@ import { MockSchema } from '../datas/MockSchema'
 
 export class Strangler {
     private useRealApi: boolean = false
+    private currentSchema: StateMachine = MockSchema;
 
     public setUseRealApi(value: boolean): void {
         this.useRealApi = value;
@@ -15,9 +16,12 @@ export class Strangler {
 
     async getSchema(): Promise<StateMachine> {
         if (this.useRealApi === true) {
-            const res = await fetch('http://localhost:8080/api/schema') 
-
-                return res.json()
+            const res = await fetch('/api/admin/schemas/latest') 
+                const meta = await res.json();
+                return {
+  ...this.currentSchema,
+  version: String(meta.version),
+};
         }
             else {
                 return MockSchema
@@ -25,18 +29,35 @@ export class Strangler {
     }
 
     async publishSchema(newSchema: StateMachine): Promise<string> {
+        this.currentSchema = newSchema;
         const exists = newSchema.states.some((s) => s.id === newSchema.initialStateId)
+        const backendPayload = {
+  id: 'custom-machine',
+  initialState: newSchema.initialStateId,
+  states: newSchema.states.map((st) => ({
+    id: st.id,
+    transitions: newSchema.transitions
+      .filter((t) => t.from === st.id)
+      .map((t) => ({ event: t.event, target: t.to })),
+  })),
+};
 
         if (!exists) {
             throw new Error('Начальное состояние не найдено!')
         } 
 
         if (this.useRealApi) {
-            await fetch('http://localhost:3000/api/schema', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(newSchema),
-            });
+            const res = await fetch('/api/admin/schemas', {
+  method: 'POST',
+  headers: { 'Content-Type': 'application/json' },
+  body: JSON.stringify(backendPayload),
+});
+
+if (!res.ok) {
+  const errData = await res.json().catch(() => ({}));
+  throw new Error(errData.message || `Ошибка сервера: ${res.status}`);
+}
+
         }
 
             return 'Схема успешно опубликована!';

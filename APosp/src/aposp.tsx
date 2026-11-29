@@ -38,6 +38,9 @@ const handlePublish = async () => {
   try {
     const msg = await strangler.publishSchema(schema);
     setStatus(msg);
+    const updated = await strangler.getSchema();
+setSchema(updated);
+
   } catch (err: any) {
     setStatus(err.message || 'Ошибка публикации');
   }
@@ -76,7 +79,7 @@ const handlePublish = async () => {
       })}
 
       {transitions.map((tr) => (
-        <button key={tr.event} onClick={() => { iterator?.next(tr.event); rerender(); }}>
+        <button  key={tr.event} onClick={() => { iterator?.next(tr.event); rerender(); }}>
           {tr.event} {'->'} {tr.to}
         </button>
       ))}
@@ -89,7 +92,11 @@ const handlePublish = async () => {
 <label>
   <input
     type="checkbox"
-    onChange={(e) => { strangler.setUseRealApi(e.target.checked); rerender(); }}
+    onChange={(e) => {
+  strangler.setUseRealApi(e.target.checked);
+  strangler.getSchema().then((data) => setSchema(data));
+}}
+
   />
   Real Backend API (Душитель)
 </label>
