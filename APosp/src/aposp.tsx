@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useMemo } from 'react'
 import type { StateMachine } from './types/StateMachine'
+import { ParseTextSchema } from './datas/ParseText'
 import { Iterator } from './patterns/Iterator'
 import { ProtoType } from './patterns/ProtoType'
 import { Strangler } from './patterns/Strangler'
@@ -14,8 +15,13 @@ export default function APosp() {
   const current = iterator?.current()
   const transitions = iterator?.getAvailableTransitions() || []
   const availableIds = transitions.map((t) => t.to)
+  const [sessionId, setSessionId] = useState<string>('')
+  const [customEvent, setCustomEvent] = useState<string>('')
 
-  useEffect(() => { strangler.getSchema().then((data) => setSchema(data)) }, [])
+  useEffect(() => {
+  strangler.getSchema().then((data) => setSchema(data))
+  strangler.startSession().then((id) => setSessionId(id))
+}, [])
 
 const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
   const file = e.target.files?.[0];
@@ -23,11 +29,11 @@ const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
   const reader = new FileReader();
   reader.onload = (ev) => {
     try {
-      const parsed = JSON.parse(ev.target?.result as string);
-      setSchema(parsed);
-      setStatus(`Файл ${file.name} успешно загружен`);
+      const parsed = ParseTextSchema(ev.target?.result as string)
+      setSchema(parsed)
+      setStatus(`Текстовая схема из файла ${file.name} загружена`)
     } catch {
-      setStatus('Ошибка: некорректный JSON-файл');
+      setStatus('Ошибка: некорректный текстовый файл схемы');
     }
   };
   reader.readAsText(file);
@@ -60,14 +66,33 @@ setSchema(updated);
   setStatus(`Склонировано состояние: ${cloned.id}`);
 };
 
+const handleSendEvent = async (eventName: string) => {
+  if (!eventName.trim()) return
+  try {
+    await strangler.sendEvent(sessionId, eventName)
+    const nextState = iterator?.next(eventName)
+    if (!nextState) {
+      setStatus(`Ошибка: событие "${eventName}" недопустимо в текущем состоянии!`)
+      return
+    }
+    setStatus(`Переход выполнен: состояние ${nextState.id}`)
+    setCustomEvent('')
+    rerender()
+  } catch (err: any) {
+    setStatus(err.message || 'Ошибка выполнения события')
+  }
+}
+
   return (
     <div>
       <h1>
         Версия схемы: {schema?.version}
       </h1>
+      <p>Активный процесс (Session ID): <strong>{sessionId}</strong></p>
            {schema?.states.map((st) => {
         const isCurrent = current?.id === st.id;
         const isAvailable = availableIds.includes(st.id);
+        const nodeEvents = schema.transitions.filter((t) => t.from === st.id);
         return (
           <div
             key={st.id}
@@ -78,23 +103,38 @@ setSchema(updated);
   margin: '6px 0',
   borderRadius: '6px',
 }}
-
           >
+            <div>
+  Поддерживаемые события: {nodeEvents.map((e) => `${e.event} -> ${e.to}`).join(', ') || 'нет'}
+</div>
             {st.id} — {st.name} Outgoing: ({st.outGo.id}: {st.outGo.message})
           </div>
         );
       })}
 
       {transitions.map((tr) => (
-        <button  key={tr.event} onClick={() => { iterator?.next(tr.event); rerender(); }}>
+        <button key={tr.event} onClick={() => handleSendEvent(tr.event)}>
           {tr.event} {'->'} {tr.to}
         </button>
       ))}
 
+      <div style={{ margin: '10px 0' }}>
+  <input
+    type="text"
+    value={customEvent}
+    onChange={(e) => setCustomEvent(e.target.value)}
+    placeholder="Введите событие вручную..."
+  />
+  <button onClick={() => handleSendEvent(customEvent)}>Отправить событие</button>
+  <button onClick={() => strangler.startSession().then((id) => { setSessionId(id); iterator?.reset(); rerender(); })}>
+    Новый процесс
+  </button>
+</div>
+
       {status && <p>{status}</p>}
       <button onClick={() => { iterator?.reset(); rerender(); }}>Сброс</button>
       <button onClick={handleClone}>Клонировать текущее (Прототип)</button>
-      <input type="file" accept=".json" onChange={handleFileUpload} />
+      <input type="file" accept=".txt" onChange={handleFileUpload} />
 <button onClick={handlePublish}>Опубликовать на Backend</button>
 <label>
   <input
@@ -102,8 +142,8 @@ setSchema(updated);
     onChange={(e) => {
   strangler.setUseRealApi(e.target.checked);
   strangler.getSchema().then((data) => setSchema(data));
+  strangler.startSession().then((id) => setSessionId(id));
 }}
-
   />
   Real Backend API (Душитель)
 </label>

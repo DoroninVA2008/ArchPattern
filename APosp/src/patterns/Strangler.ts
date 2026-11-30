@@ -3,7 +3,7 @@ import { MockSchema, ApiServer } from '../datas/MockSchema'
 
 export class Strangler {
     private useRealApi: boolean = false
-    private currentSchema: StateMachine = MockSchema;
+    private currentSchema: StateMachine = MockSchema
 
     public setUseRealApi(value: boolean): void {
         this.useRealApi = value;
@@ -61,4 +61,30 @@ if (!res.ok) {
 
             return 'Схема успешно опубликована!';
     }
+
+      async startSession(): Promise<string> {
+    if (this.useRealApi === true) {
+      const res = await fetch(`${ApiServer}/api/sessions`, {
+        method: 'POST',
+      });
+      const data = await res.json();
+      return data.sessionId || data.id;
+    } else {
+      return 'local-session-1';
+    }
+  }
+
+  async sendEvent(sessionId: string, event: string): Promise<void> {
+    if (this.useRealApi === true) {
+      const res = await fetch(`${ApiServer}/api/sessions/${sessionId}/events`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ event }),
+      });
+      if (!res.ok) {
+        throw new Error('Некорректное событие (Illegal)!');
+      }
+    }
+  }
+
 }
