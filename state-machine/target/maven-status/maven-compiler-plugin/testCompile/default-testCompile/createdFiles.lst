@@ -1,0 +1,5 @@
+com\example\statemachine\StateMachineInstanceTest.class
+com\example\statemachine\SchemaVersionIsolationTest.class
+com\example\statemachine\SchemaVersionIsolationTest$1.class
+com\example\statemachine\StateMachineApiTest.class
+com\example\statemachine\SchemaValidatorTest.class

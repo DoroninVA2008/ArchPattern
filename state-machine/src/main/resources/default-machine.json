@@ -1,0 +1,32 @@
+{
+  "id": "demo-machine",
+  "initialState": "start",
+  "states": [
+    {
+      "id": "start",
+      "transitions": [
+        {
+          "event": "begin",
+          "target": "process"
+        }
+      ]
+    },
+    {
+      "id": "process",
+      "transitions": [
+        {
+          "event": "finish",
+          "target": "end"
+        },
+        {
+          "event": "cancel",
+          "target": "start"
+        }
+      ]
+    },
+    {
+      "id": "end",
+      "transitions": []
+    }
+  ]
+}

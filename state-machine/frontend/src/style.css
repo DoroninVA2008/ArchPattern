@@ -1,0 +1,79 @@
+:root {
+  font-family: system-ui, sans-serif;
+  line-height: 1.5;
+  color-scheme: light;
+  color: #000;
+  background-color: #fff;
+}
+
+body {
+  margin: 0;
+}
+
+main {
+  max-width: 40rem;
+  margin-inline: auto;
+  padding: 2rem 1rem;
+}
+
+h1,
+h2,
+h3 {
+  margin: 0 0 0.75rem;
+}
+
+section + section {
+  margin-top: 1.75rem;
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+button,
+input {
+  font: inherit;
+  padding: 0.35rem 0.65rem;
+}
+
+input {
+  min-width: 0;
+  flex: 1 1 14rem;
+}
+
+.session-details {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 0.25rem 1rem;
+  margin: 1rem 0 0;
+}
+
+.session-details dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.session-details dd:empty::before {
+  content: "—";
+}
+
+#available-events {
+  margin: 0 0 1rem;
+  padding-left: 1.5rem;
+}
+
+label {
+  display: block;
+  margin-bottom: 0.25rem;
+}
+
+#result {
+  display: block;
+  min-height: 1.5rem;
+  padding: 0.5rem;
+  border: 1px solid #999;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}

@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>    <main id="admin-app">
+      <h1>Панель администратора</h1>
+
+      <section>
+        <h2>Опубликованная схема на сервере</h2>
+        <p>
+          Версия: <strong id="published-version">—</strong> |
+          Машина: <strong id="published-machine-id">—</strong>
+        </p>
+        <button id="load-latest" type="button">Обновить с сервера</button>
+        <label>
+          <input id="use-real-api" type="checkbox" checked />
+          Real Backend API (Душитель)
+        </label>
+      </section>
+
+      <section>
+        <h2>Загрузка и редактирование JSON-схемы</h2>
+        <div>
+          <input id="schema-file" type="file" accept=".json" />
+          <button id="clone-state" type="button">Клонировать текущее (Прототип)</button>
+          <button id="publish-schema" type="button">Опубликовать на Backend</button>
+        </div>
+        <textarea id="schema-editor" rows="12" style="width: 100%; font-family: monospace; margin-top: 8px;"></textarea>
+        <output id="admin-result" style="display: block; margin-top: 8px; font-weight: bold;"></output>
+      </section>
+
+      <section>
+        <h2>Визуализация State Machine (Итератор)</h2>
+        <div style="margin-bottom: 10px;">
+          <button id="reset-preview" type="button">Сброс в начало</button>
+          <span id="preview-transitions"></span>
+        </div>
+        <div id="graph-container"></div>
+      </section>
+    </main>
+    <a href="/index.html">← Вернуться в пользовательский интерфейс</a>
+    <script type="module" src="/src/admin/admin.ts"></script>
+</body>
+</html>

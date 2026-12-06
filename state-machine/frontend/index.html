@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="stylesheet" href="/src/style.css" />
+    <title>State Machine</title>
+  </head>
+  <body>
+    <main id="app">
+      <h1>State Machine</h1>
+      <a href="/admin.html">Перейти в панель администратора →</a>
+      <section aria-labelledby="session-heading">
+        <h2 id="session-heading">Сессия</h2>
+        <div class="controls">
+          <button id="create-session" type="button">Создать сессию</button>
+          <button id="reload" type="button">Перезагрузить</button>
+        </div>
+
+        <dl class="session-details">
+          <dt>ID сессии</dt>
+          <dd id="session-id"></dd>
+          <dt>ID машины</dt>
+          <dd id="machine-id"></dd>
+          <dt>Версия схемы</dt>
+          <dd id="schema-version"></dd>
+          <dt>Текущее состояние</dt>
+          <dd id="current-state"></dd>
+        </dl>
+      </section>
+
+      <section aria-labelledby="events-heading">
+        <h2 id="events-heading">События</h2>
+        <h3 id="available-events-heading">Доступные события</h3>
+        <ul id="available-events" aria-labelledby="available-events-heading"></ul>
+
+        <label for="event-input">Имя события</label>
+        <div class="controls">
+          <input id="event-input" type="text" />
+          <button id="send-event" type="button">Отправить</button>
+        </div>
+      </section>
+
+      <section aria-labelledby="result-heading">
+        <h2 id="result-heading">Результат</h2>
+        <output id="result" aria-labelledby="result-heading"></output>
+      </section>
+    </main>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
