@@ -42,19 +42,21 @@ export class AdminStrangler {
     }
 
     public async getLatestPublished(): Promise<PublishedSchema> {
-        if (!this.useRealApi) return { version: 0, uploadedAt: new Date().toISOString(), definition: FallSchema }
+        if (!this.useRealApi) {
+            return { version: 0, uploadedAt: new Date().toISOString(), definition: FallSchema }
+        }
 
-        if (this.useRealApi) { const metaRes = await fetch(`${API_BASE_URL}/admin/schemas/latest`);
-
-        if (!metaRes.ok) {throw new Error('Ошибка загрузки метаданных')}
+        const metaRes = await fetch(`${API_BASE_URL}/admin/schemas/latest`);
+        if (!metaRes.ok) {
+            throw new Error('Ошибка загрузки метаданных')
+        }
 
         const meta: SchemaMetadata = await metaRes.json();
 
-            const schemaRes = await fetch(`${API_BASE_URL}/admin/schemas/${meta.version}`);
-            
-            return schemaRes.json();
-        }
+        const schemaRes = await fetch(`${API_BASE_URL}/admin/schemas/${meta.version}`);
+        return schemaRes.json();
     }
+
 
   public async publishSchema(definition: StateMachineDefinition): Promise<SchemaMetadata> {
         if (!this.useRealApi) {
