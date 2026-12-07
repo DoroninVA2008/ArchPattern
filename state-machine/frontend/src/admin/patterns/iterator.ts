@@ -1,32 +1,41 @@
 import type { StateMachineDefinition, StateDefinition, TransitionDefinition } from '../../types'
 
 export class SchemaIterator {
-    private schema: StateMachineDefinition
-    private currentStateId: string
+  private schema: StateMachineDefinition
+  private currentStateId: string
 
-    constructor(schema: StateMachineDefinition) {
-        this.schema = schema
-        this.currentStateId = schema.initialState
+  constructor(schema: StateMachineDefinition) {
+    this.schema = schema
+    this.currentStateId = schema.initialState
+  }
+
+  public current(): StateDefinition | undefined {
+    for (const state of this.schema.states) {
+      if (state.id === this.currentStateId) {
+        return state
+      }
     }
+    return undefined
+  }
 
-    public current(): StateDefinition | undefined { 
-        return this.schema.states.find((s) => s.id === this.currentStateId)
-    }
+  public getAvailableTransitions(): TransitionDefinition[] {
+    const state = this.current()
+    if (!state) return []
+    return state.transitions
+  }
 
-    public getAvailableTransitions(): TransitionDefinition[] {
-        const state = this.current()
-
-        return state ? state.transitions : []
-    }
-
-    public next(event: string): StateDefinition | undefined {
-        const found = this.getAvailableTransitions().find((t) => t.event === event);
-        if (!found) return undefined
-        this.currentStateId = found.target 
+  public next(event: string): StateDefinition | undefined {
+    const transitions = this.getAvailableTransitions()
+    for (const tr of transitions) {
+      if (tr.event === event) {
+        this.currentStateId = tr.target
         return this.current()
+      }
     }
+    return undefined
+  }
 
-    public reset(): void {
-        this.currentStateId = this.schema.initialState
-    }
+  public reset(): void {
+    this.currentStateId = this.schema.initialState
+  }
 }

@@ -31,30 +31,30 @@ const FallSchema: StateMachineDefinition = {
 }
 
 export class AdminStrangler {
+    private useRealApi: boolean = true;
 
-private useRealApi: boolean = true;
+    public setUseRealApi(val: boolean): void {
+        this.useRealApi = val;
+    }
 
-public setUseRealApi(val: boolean): void {
-  this.useRealApi = val;
-}
+    public isRealApi(): boolean {
+        return this.useRealApi;
+    }
 
-public isRealApi(): boolean {
-  return this.useRealApi;
-}
+    public async getLatestPublished(): Promise<PublishedSchema> {
+        if (!this.useRealApi) return { version: 0, uploadedAt: new Date().toISOString(), definition: FallSchema }
 
-public async getLatestPublished(): Promise<PublishedSchema> {
-    if (!this.useRealApi) return { version: 0, uploadedAt: new Date().toISOString(), definition: FallSchema }
+        if (this.useRealApi) { const metaRes = await fetch(`${API_BASE_URL}/admin/schemas/latest`);
 
-    if (this.useRealApi) { const metaRes = await fetch(`${API_BASE_URL}/admin/schemas/latest`);
+        if (!metaRes.ok) {throw new Error('Ошибка загрузки метаданных')}
 
-    if (!metaRes.ok) {throw new Error('Ошибка загрузки метаданных')}
+        const meta: SchemaMetadata = await metaRes.json();
 
-    const meta: SchemaMetadata = await metaRes.json();
-
-        const schemaRes = await fetch(`${API_BASE_URL}/admin/schemas/${meta.version}`);
-    return schemaRes.json();
-  }
-}
+            const schemaRes = await fetch(`${API_BASE_URL}/admin/schemas/${meta.version}`);
+            
+            return schemaRes.json();
+        }
+    }
 
   public async publishSchema(definition: StateMachineDefinition): Promise<SchemaMetadata> {
         if (!this.useRealApi) {
@@ -67,14 +67,14 @@ public async getLatestPublished(): Promise<PublishedSchema> {
         }
 
         const res = await fetch(`${API_BASE_URL}/admin/schemas`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(definition),
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(definition),
         });
 
         if (!res.ok) {
-        const err: ApiError = await res.json();
-        throw new Error(`${err.status}: ${err.message}`);
+            const err: ApiError = await res.json();
+            throw new Error(`${err.status}: ${err.message}`);
         }
 
             return res.json();

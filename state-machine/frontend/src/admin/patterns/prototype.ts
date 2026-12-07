@@ -1,31 +1,44 @@
-import type { StateMachineDefinition, StateDefinition } from '../../types'
+import type { StateMachineDefinition, StateDefinition, TransitionDefinition } from '../../types'
 
 export class SchemaProtoType {
-  private schema: StateMachineDefinition;
+  private schema: StateMachineDefinition
 
   constructor(schema: StateMachineDefinition) {
-    this.schema = schema;
+    this.schema = schema
   }
 
   public clone(): StateMachineDefinition {
-    return {
-        id: this.schema.id,
-        initialState: this.schema.initialState,
-        states: this.schema.states.map((st) => ({
-            id: st.id,
-            transitions: st.transitions.map((t) => ({ ...t })),
-        })),
-    };
+    const copiedStates: StateDefinition[] = []
+
+    for (const st of this.schema.states) {
+      const copiedTransitions: TransitionDefinition[] = []
+      for (const t of st.transitions) {
+        copiedTransitions.push({ event: t.event, target: t.target })
+      }
+      copiedStates.push({ id: st.id, transitions: copiedTransitions })
     }
 
-  cloneState(stateId: string): StateDefinition | null {
-    const target = this.schema.states.find((s) => s.id === stateId)
-    
-        if (!target) return null
-
-            return {
-                id: `${target.id}_copy`,
-                    transitions: target.transitions.map((t) => ({ ...t })),
-            }
+    return {
+      id: this.schema.id,
+      initialState: this.schema.initialState,
+      states: copiedStates,
+    }
   }
+
+  public cloneState(stateId: string): StateDefinition | null {
+  for (const st of this.schema.states) {
+    if (st.id === stateId) {
+      const copiedTransitions: TransitionDefinition[] = []
+      for (const t of st.transitions) {
+        copiedTransitions.push({ event: t.event, target: t.target })
+      }
+      const suffix = this.schema.states.length + 1
+      return {
+        id: `${st.id}Copy${suffix}`,
+        transitions: copiedTransitions,
+      }
+    }
+  }
+  return null
+}
 }
