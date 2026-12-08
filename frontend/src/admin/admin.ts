@@ -2,6 +2,7 @@ import type { StateMachineDefinition } from '../types'
 import { SchemaProtoType } from './patterns/prototype'
 import { SchemaIterator } from './patterns/iterator'
 import { AdminStrangler } from './patterns/strangler'
+import { GraphNodeContext } from './patterns/state'
 
 const versionEl = document.getElementById('published-version')
 const machineIdEl = document.getElementById('published-machine-id')
@@ -19,12 +20,12 @@ const graphContainer = document.getElementById('graph-container')
 const strangler = new AdminStrangler()
 let currentSchema: StateMachineDefinition | null = null
 let iterator: SchemaIterator | null = null
+let nodeContexts: Map<string, GraphNodeContext> = new Map()
 
 const showMessage = (text: string): void => {
   if (adminResult) adminResult.textContent = text
 }
 
-// Отрисовка карточек состояний и подсветка переходов
 const renderGraph = (): void => {
   if (!graphContainer || !previewTransitionsEl || !currentSchema || !iterator) return
 
@@ -33,9 +34,7 @@ const renderGraph = (): void => {
 
   const activeState = iterator.current()
   const available = iterator.getAvailableTransitions()
-  const availableTargets: string[] = available.map((t) => t.target)
 
-  // Кнопки доступных переходов (Итератор)
   for (const tr of available) {
     const btn = document.createElement('button')
     btn.type = 'button'
@@ -48,31 +47,32 @@ const renderGraph = (): void => {
     previewTransitionsEl.append(btn)
   }
 
-  // Карточки состояний
-  for (const st of currentSchema.states) {
-    const isCurrent = st.id === activeState?.id
-    const isReachable = !isCurrent && availableTargets.includes(st.id)
+  for (const ctx of nodeContexts.values()) {
+    ctx.reset()
+  }
 
-    const card = document.createElement('div')
-    card.style.padding = '10px'
-    card.style.margin = '6px 0'
-    card.style.borderRadius = '6px'
-    card.style.border = '1px solid #cbd5e1'
-    card.style.color = '#0f172a'
-    card.style.background = isCurrent ? '#dcfce7' : isReachable ? '#dbeafe' : '#ffffff'
+  for (const tr of available) {
+    nodeContexts.get(tr.target)?.markReachable()
+  }
 
-    const transitionsText =
-      st.transitions.map((t) => `${t.event} → ${t.target}`).join(', ') || 'нет переходов'
+  if (activeState) {
+    nodeContexts.get(activeState.id)?.activate()
+  }
 
-    card.innerHTML = `<strong>${st.id}</strong> — Переходы: ${transitionsText}`
-    graphContainer.append(card)
+  for (const ctx of nodeContexts.values()) {
+    graphContainer.append(ctx.renderCard())
   }
 }
 
-// Обновление текстового редактора и графа при смене схемы
 const applySchemaToUI = (definition: StateMachineDefinition, version?: number): void => {
   currentSchema = definition
   iterator = new SchemaIterator(definition)
+
+  // Создаём контексты карточек один раз для новой схемы
+  nodeContexts = new Map()
+  for (const st of definition.states) {
+    nodeContexts.set(st.id, new GraphNodeContext(st))
+  }
 
   if (schemaEditor) {
     schemaEditor.value = JSON.stringify(definition, null, 2)
@@ -87,7 +87,6 @@ const applySchemaToUI = (definition: StateMachineDefinition, version?: number): 
   renderGraph()
 }
 
-// Загрузка актуальной схемы с сервера
 const handleLoadLatest = async (): Promise<void> => {
   try {
     const published = await strangler.getLatestPublished()
@@ -98,7 +97,6 @@ const handleLoadLatest = async (): Promise<void> => {
   }
 }
 
-// Загрузка JSON-файла с компьютера пользователя
 schemaFileInput?.addEventListener('change', (e) => {
   const file = (e.target as HTMLInputElement).files?.[0]
   if (!file) return
@@ -116,7 +114,6 @@ schemaFileInput?.addEventListener('change', (e) => {
   reader.readAsText(file)
 })
 
-// Клонирование текущего состояния (Паттерн Прототип)
 cloneStateBtn?.addEventListener('click', () => {
   if (!currentSchema || !iterator) return
   const activeState = iterator.current()
@@ -142,7 +139,6 @@ cloneStateBtn?.addEventListener('click', () => {
   }
 })
 
-// Отправка схемы на Backend
 publishSchemaBtn?.addEventListener('click', async () => {
   if (!schemaEditor) return
   try {
@@ -155,7 +151,6 @@ publishSchemaBtn?.addEventListener('click', async () => {
   }
 })
 
-// Переключатель Душителя (Mock / Real API)
 useRealApiCheckbox?.addEventListener('change', (e) => {
   strangler.setUseRealApi((e.target as HTMLInputElement).checked)
   handleLoadLatest()
@@ -168,5 +163,4 @@ resetPreviewBtn?.addEventListener('click', () => {
   renderGraph()
 })
 
-// Запуск при открытии страницы
 handleLoadLatest()

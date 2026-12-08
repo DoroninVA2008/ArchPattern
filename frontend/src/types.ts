@@ -6,6 +6,14 @@ export interface StateMachineSnapshot {
   availableEvents: string[]
 }
 
+export interface NodeVisualState<T = any> {
+  getBackgroundColor(): string
+  getLabel(): string
+  activate(ctx: T): void
+  markReachable(ctx: T): void
+  reset(ctx: T): void
+}
+
 export interface EventRequest {
   event: string
 }
