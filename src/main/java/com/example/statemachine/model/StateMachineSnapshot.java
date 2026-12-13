@@ -7,6 +7,7 @@ public record StateMachineSnapshot(
         String machineId,
         long schemaVersion,
         String currentState,
-        List<String> availableEvents
+        List<String> availableEvents,
+        List<TransitionDefinition> availableTransitions
 ) {
 }

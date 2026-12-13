@@ -59,7 +59,8 @@ public class StateMachineInstance {
                 machineId,
                 schemaVersion,
                 currentState,
-                getAvailableEvents(state)
+                getAvailableEvents(state),
+                state.transitions()
         );
     }
 

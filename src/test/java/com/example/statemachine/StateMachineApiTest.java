@@ -60,6 +60,8 @@ class StateMachineApiTest {
         String secondPath = SESSIONS + "/" + second.path("sessionId").asText();
         assertNotEquals(first, second);
         assertEquals("start", first.path("currentState").asText());
+        assertEquals("begin", first.at("/availableTransitions/0/event").asText());
+        assertEquals("process", first.at("/availableTransitions/0/target").asText());
         assertEquals(first, request(GET, firstPath, null, OK));
 
         JsonNode illegal = request(POST, firstPath + "/events", """
@@ -77,6 +79,8 @@ class StateMachineApiTest {
         assertEquals("SUCCESS", result.path("status").asText());
         JsonNode moved = result.path("machine");
         assertEquals("process", moved.path("currentState").asText());
+        assertEquals("finish", moved.at("/availableTransitions/0/event").asText());
+        assertEquals("end", moved.at("/availableTransitions/0/target").asText());
         assertEquals(moved, request(GET, firstPath, null, OK));
         assertEquals(second, request(GET, secondPath, null, OK));
 
@@ -116,9 +120,12 @@ class StateMachineApiTest {
                 .path("status").asText());
 
         assertEquals(moved, request(GET, firstPath, null, OK));
-        assertEquals("end", request(POST, firstPath + "/events", """
+        JsonNode ended = request(POST, firstPath + "/events", """
                 {"event":"finish"}
-                """, OK).at("/machine/currentState").asText());
+                """, OK).path("machine");
+        assertEquals("end", ended.path("currentState").asText());
+        assertTrue(ended.path("availableTransitions").isArray());
+        assertTrue(ended.path("availableTransitions").isEmpty());
         JsonNode fresh = request(POST, SESSIONS, null, OK);
         assertEquals(newVersion, fresh.path("schemaVersion").asLong());
         assertEquals("ready", fresh.path("currentState").asText());
@@ -128,6 +135,8 @@ class StateMachineApiTest {
         assertEquals(newVersion, reloaded.path("schemaVersion").asLong());
         assertEquals("ready", reloaded.path("currentState").asText());
         assertEquals("stay", reloaded.at("/availableEvents/0").asText());
+        assertEquals("stay", reloaded.at("/availableTransitions/0/event").asText());
+        assertEquals("ready", reloaded.at("/availableTransitions/0/target").asText());
         assertEquals(reloaded, request(GET, firstPath, null, OK));
         assertEquals("ready", request(POST, firstPath + "/events", """
                 {"event":"stay"}

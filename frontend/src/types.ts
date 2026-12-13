@@ -4,6 +4,7 @@ export interface StateMachineSnapshot {
   schemaVersion: number
   currentState: string
   availableEvents: string[]
+  availableTransitions?: TransitionDefinition[]
 }
 
 export interface NodeVisualState<T = any> {
