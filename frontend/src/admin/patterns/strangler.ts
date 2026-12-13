@@ -57,7 +57,6 @@ export class AdminStrangler {
         return schemaRes.json();
     }
 
-
   public async publishSchema(definition: StateMachineDefinition): Promise<SchemaMetadata> {
         if (!this.useRealApi) {
             return {

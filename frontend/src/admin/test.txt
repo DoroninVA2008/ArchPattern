@@ -1,0 +1,4 @@
+start:begin:process
+process:finish:end
+process:cancel:start
+end:toendCopy4:endCopy4

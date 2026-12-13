@@ -82,7 +82,7 @@ export class GraphNodeContext {
     card.style.background = this.visualState.getBackgroundColor()
 
     const transitionsText =
-      this.definition.transitions.map((t) => `${t.event} → ${t.target}`).join(', ') || 'нет переходов'
+      this.definition.transitions.map((trt) => `${trt.event} → ${trt.target}`).join(', ') || 'нет переходов'
 
     card.innerHTML = `<strong>${this.definition.id}</strong> [${this.visualState.getLabel()}] — Переходы: ${transitionsText}`
     return card

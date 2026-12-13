@@ -35,32 +35,32 @@ const renderGraph = (): void => {
   const activeState = iterator.current()
   const available = iterator.getAvailableTransitions()
 
-  for (const tr of available) {
+  for (const av of available) {
     const btn = document.createElement('button')
     btn.type = 'button'
-    btn.textContent = `${tr.event} → ${tr.target}`
+    btn.textContent = `${av.event} → ${av.target}`
     btn.style.marginLeft = '6px'
     btn.addEventListener('click', () => {
-      iterator?.next(tr.event)
+      iterator?.next(av.event)
       renderGraph()
     })
     previewTransitionsEl.append(btn)
   }
 
-  for (const ctx of nodeContexts.values()) {
-    ctx.reset()
+  for (const nc of nodeContexts.values()) {
+    nc.reset()
   }
 
-  for (const tr of available) {
-    nodeContexts.get(tr.target)?.markReachable()
+  for (const av of available) {
+    nodeContexts.get(av.target)?.markReachable()
   }
 
   if (activeState) {
     nodeContexts.get(activeState.id)?.activate()
   }
 
-  for (const ctx of nodeContexts.values()) {
-    graphContainer.append(ctx.renderCard())
+  for (const nc of nodeContexts.values()) {
+    graphContainer.append(nc.renderCard())
   }
 }
 
@@ -68,10 +68,9 @@ const applySchemaToUI = (definition: StateMachineDefinition, version?: number): 
   currentSchema = definition
   iterator = new SchemaIterator(definition)
 
-  // Создаём контексты карточек один раз для новой схемы
   nodeContexts = new Map()
-  for (const st of definition.states) {
-    nodeContexts.set(st.id, new GraphNodeContext(st))
+  for (const ds of definition.states) {
+    nodeContexts.set(ds.id, new GraphNodeContext(ds))
   }
 
   if (schemaEditor) {
@@ -97,18 +96,76 @@ const handleLoadLatest = async (): Promise<void> => {
   }
 }
 
+function parseRulesText(rawText: string, fileName: string): StateMachineDefinition {
+  const lines = rawText.split(/\r?\n/).map(line => line.trim()).filter(line => line.length > 0)
+
+  if (lines.length === 0) {
+    throw new Error('Файл пустой')
+  }
+
+  const statesMap = new Map<string, { id: string; transitions: { event: string; target: string }[] }>()
+  let initialState = ''
+
+  const ensureState = (id: string) => {
+    if (!statesMap.has(id)) {
+      statesMap.set(id, { id, transitions: [] })
+    }
+
+      return statesMap.get(id)!
+  }
+
+  for (const line of lines) {
+    const parts = line.split(':').map(p => p.trim())
+
+  if (parts.length !== 3 || !parts[0] || !parts[1] || !parts[2]) {
+    throw new Error(`Некорректная строка: "${line}". Ожидается формат источник:событие:таргет`)
+  }
+
+  const [source, event, target] = parts
+
+  if (!initialState) { 
+    initialState = source
+  }
+
+  const sourceState = ensureState(source)
+    const exists = sourceState.transitions.some((t) => t.event === event)
+
+    if (exists) {
+      throw new Error(`Дублирующееся событие "${event}" в состоянии "${source}"`)
+    }
+
+    sourceState.transitions.push({ event, target })
+
+      ensureState(target)
+  }
+
+  return {
+    id: fileName.replace(/\.[^/.]+$/, '') || 'imported-machine',
+    initialState,
+    states: Array.from(statesMap.values()),
+  }
+}
+
 schemaFileInput?.addEventListener('change', (e) => {
   const file = (e.target as HTMLInputElement).files?.[0]
   if (!file) return
 
   const reader = new FileReader()
   reader.onload = (ev) => {
+    const content = (ev.target?.result as string) ?? ''
     try {
-      const parsed: StateMachineDefinition = JSON.parse(ev.target?.result as string)
+      let parsed: StateMachineDefinition
+
+      if (content.trim().startsWith('{')) {
+        parsed = JSON.parse(content)
+      } else {
+        parsed = parseRulesText(content, file.name)
+      }
+
       applySchemaToUI(parsed)
       showMessage(`Файл "${file.name}" загружен в предпросмотр`)
-    } catch {
-      showMessage('Ошибка: некорректный JSON-файл')
+    } catch (err: any) {
+      showMessage(err?.message || 'Ошибка: некорректный файл схемы')
     }
   }
   reader.readAsText(file)
@@ -125,9 +182,9 @@ cloneStateBtn?.addEventListener('click', () => {
 
   if (clonedNode) {
     clonedSchema.states.push(clonedNode)
-    for (const st of clonedSchema.states) {
-      if (st.id === activeState.id) {
-        st.transitions.push({
+    for (const cs of clonedSchema.states) {
+      if (cs.id === activeState.id) {
+        cs.transitions.push({
           event: `to${clonedNode.id}`,
           target: clonedNode.id,
         })

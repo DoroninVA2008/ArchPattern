@@ -10,12 +10,12 @@ export class SchemaProtoType {
   public clone(): StateMachineDefinition {
     const copiedStates: StateDefinition[] = []
 
-    for (const st of this.schema.states) {
+    for (const ss of this.schema.states) {
       const copiedTransitions: TransitionDefinition[] = []
-      for (const t of st.transitions) {
-        copiedTransitions.push({ event: t.event, target: t.target })
+      for (const sstr of ss.transitions) {
+        copiedTransitions.push({ event: sstr.event, target: sstr.target })
       }
-      copiedStates.push({ id: st.id, transitions: copiedTransitions })
+      copiedStates.push({ id: ss.id, transitions: copiedTransitions })
     }
 
     return {
@@ -26,15 +26,15 @@ export class SchemaProtoType {
   }
 
   public cloneState(stateId: string): StateDefinition | null {
-    for (const st of this.schema.states) {
-      if (st.id === stateId) {
+    for (const tsst of this.schema.states) {
+      if (tsst.id === stateId) {
         const copiedTransitions: TransitionDefinition[] = []
-        for (const t of st.transitions) {
-          copiedTransitions.push({ event: t.event, target: t.target })
+        for (const tst of tsst.transitions) {
+          copiedTransitions.push({ event: tst.event, target: tst.target })
         }
         const suffix = this.schema.states.length + 1
         return {
-          id: `${st.id}Copy${suffix}`,
+          id: `${tsst.id}Copy${suffix}`,
           transitions: copiedTransitions,
         }
       }
