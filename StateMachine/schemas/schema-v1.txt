@@ -1,0 +1,5 @@
+cat << 'EOF' > schemas/scheme-v1.txt
+1:login:2
+2:show:2
+2:logout:1
+EOF
