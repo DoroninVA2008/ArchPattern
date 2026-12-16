@@ -2,36 +2,53 @@ import { API_BASE_URL } from '../../api'
 import type { StateMachineDefinition, SchemaMetadata, PublishedSchema, ApiError } from '../../types'
 
 const FallSchema: StateMachineDefinition = {
-    id: 'demo-machine', 
-    initialState: 'start', 
-    states: [
-        {
-            id: 'start', 
-                transitions: [
-                    { 
-                        event: 'begin', 
-                            target: 'process'
-                    }
-                ]
-        },
-            { 
-                id: 'process', 
-                    transitions: [
-                        {
-                            event: 'finish', 
-                                target: 'end'
-                        }
-                    ]
-            },
-                { 
-                    id: 'end', 
-                        transitions: [] 
+    id: 'tz-machine', 
+        initialState: '1', 
+            states: [
+                {
+                    id: "1",
+                        transitions: [
+                            { 
+                                event: "login",
+                                    target: "3"
+                            }
+                        ]
                 },
-    ],
+                    {
+                        id: "2",
+                        transitions: [
+                            {
+                                event: "show",
+                                    target: "3"
+                            },
+                                {
+                                    event: "logout",
+                                        target: "1"
+                                }
+                        ]
+                    },
+                    {
+                        id: "3",
+                            transitions: [
+                                {
+                                    event: "show",
+                                        target: "3"
+                                },
+                                    {
+                                        event: "input", 
+                                            target: "2" 
+                                    },
+                                        {
+                                            event: "logout",
+                                                target: "1" 
+                                        }
+                            ]
+                    }
+            ]
 }
 
 export class AdminStrangler {
-    private useRealApi: boolean = true;
+    private useRealApi: boolean = false;
 
     public setUseRealApi(val: boolean): void {
         this.useRealApi = val;

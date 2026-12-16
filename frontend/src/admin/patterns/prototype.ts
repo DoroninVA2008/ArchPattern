@@ -26,19 +26,11 @@ export class SchemaProtoType {
   }
 
   public cloneState(stateId: string): StateDefinition | null {
-    for (const tsst of this.schema.states) {
-      if (tsst.id === stateId) {
-        const copiedTransitions: TransitionDefinition[] = []
-        for (const tst of tsst.transitions) {
-          copiedTransitions.push({ event: tst.event, target: tst.target })
-        }
-        const suffix = this.schema.states.length + 1
-        return {
-          id: `${tsst.id}Copy${suffix}`,
-          transitions: copiedTransitions,
-        }
-      }
-    }
-    return null
+    const original = this.schema.states.find((s) => s.id === stateId)
+    if (!original) return null
+
+    const copy: StateDefinition = structuredClone(original)
+    copy.id = `${original.id}_copy_${this.schema.states.length + 1}`
+    return copy
   }
 }

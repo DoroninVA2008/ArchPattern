@@ -1,41 +1,27 @@
 {
-  "id": "demo-machine",
-  "initialState": "start",
+  "id": "tz-machine",
+  "initialState": "1",
   "states": [
     {
-      "id": "start",
+      "id": "1",
       "transitions": [
-        {
-          "event": "begin",
-          "target": "process"
-        }
+        { "event": "login", "target": "3" }
       ]
     },
     {
-      "id": "process",
+      "id": "2",
       "transitions": [
-        {
-          "event": "finish",
-          "target": "end"
-        },
-        {
-          "event": "cancel",
-          "target": "start"
-        }
+        { "event": "show", "target": "3" },
+        { "event": "logout", "target": "1" }
       ]
     },
     {
-      "id": "end",
+      "id": "3",
       "transitions": [
-        {
-          "event": "toendCopy4",
-          "target": "endCopy4"
-        }
+        { "event": "show", "target": "3" },
+        { "event": "input", "target": "2" },
+        { "event": "logout", "target": "1" }
       ]
-    },
-    {
-      "id": "endCopy4",
-      "transitions": []
     }
   ]
 }

@@ -16,6 +16,7 @@ const adminResult = document.getElementById('admin-result')
 const resetPreviewBtn = document.getElementById('reset-preview')
 const previewTransitionsEl = document.getElementById('preview-transitions')
 const graphContainer = document.getElementById('graph-container')
+const applyJsonBtn = document.getElementById('apply-btn')
 
 const strangler = new AdminStrangler()
 let currentSchema: StateMachineDefinition | null = null
@@ -169,6 +170,17 @@ schemaFileInput?.addEventListener('change', (e) => {
     }
   }
   reader.readAsText(file)
+})
+
+applyJsonBtn?.addEventListener('click', () => {
+  if (!schemaEditor) return
+  try {
+    const edited: StateMachineDefinition = JSON.parse(schemaEditor.value)
+    applySchemaToUI(edited)
+    showMessage('Изменения из JSON применены к графу')
+  } catch {
+    showMessage('Ошибка: некорректный синтаксис JSON в редакторе')
+  }
 })
 
 cloneStateBtn?.addEventListener('click', () => {
