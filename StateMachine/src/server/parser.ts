@@ -1,4 +1,4 @@
-import { State } from './state'
+import { State } from './patterns/state'
 
 export function parseSchema(schemaText: string): { initialStateId: string; states: Map<string, State> } {
     const schemaLines = schemaText.split(/\r?\n/)

@@ -7,7 +7,21 @@
     <title>Vite + TS</title>
   </head>
   <body>
-    <div id="app"></div>
-    <script type="module" src="/src/main.ts"></script>
+    <div id="app">
+      <p id="session-info">Загрузка...</p>
+      <p>Текущее состояние (ID): 
+        <strong id="current-state">—</strong></p>
+      <div id="transitions-list"></div>
+      <input id="manual-event-input" type="text" placeholder="Введите событие" />
+      <button id="manual-send-btn" type="button">Отправить</button>
+      <p id="status-message"></p>
+      <input id="schema-file-input" type="file" accept=".txt" />
+      <button id="reload-btn" type="button">
+        Перезагрузить схему
+      </button>
+      <p id="reload-status">
+      </p>
+    </div>
+    <script type="module" src="/src/client/main.ts"></script>
   </body>
 </html>

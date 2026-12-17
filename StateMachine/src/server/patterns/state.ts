@@ -1,4 +1,4 @@
-import { Transition } from '../shared/types'
+import { Transition } from '../../shared/types'
 
 export class State {
     public readonly id: string
