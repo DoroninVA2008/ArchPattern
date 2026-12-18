@@ -16,3 +16,6 @@ export interface WorkResponse {
     message: string
     state: StateView
 }
+
+
+export type Listener = (state: StateView) => void

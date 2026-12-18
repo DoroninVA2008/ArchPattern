@@ -11,7 +11,7 @@ export class Process {
     constructor (sessionId: string, schemaVersion: number, schemaName: string, states: Map<string, State>, currentStateId: string) {
         this.sessionId = sessionId
         this.schemaVersion = schemaVersion
-        this.chemaName = chemaName
+        this.schemaName = schemaName
         this.states = states
         this.currentStateId = currentStateId
     }
@@ -26,8 +26,7 @@ export class Process {
         return { 
             sessionId: this.sessionId, 
                 schemaVersion: this.schemaVersion, 
-                    schemaName: this.schemaName, 
-                        states: this.states, 
+                    schemaName: this.schemaName,
                             currentStateId: this.currentStateId,
                                 availableTransitions: node.getAvailableTransitions()
         }
@@ -47,7 +46,7 @@ export class ProtoType {
         this.states = states
     }
 
-    public clone(sessionId: string): ProcessInstance {
-        return new ProcessInstance(sessionId, this.version, this.name, this.states, this.initialStateId)
+    public clone(sessionId: string): Process {
+        return new Process(sessionId, this.version, this.name, this.states, this.initialStateId)
     }
 }
