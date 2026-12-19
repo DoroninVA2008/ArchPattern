@@ -17,5 +17,4 @@ export interface WorkResponse {
     state: StateView
 }
 
-
 export type Listener = (state: StateView) => void

@@ -6,10 +6,10 @@ import { ObServer } from './patterns/observer'
 const sessionInfoEl = document.getElementById("session-info")!
 const currentStateEl = document.getElementById("current-state")!
 const transitionsListEl = document.getElementById("transitions-list")!
+const historyEl = document.getElementById('history-list')!
 const manualInputEl = document.getElementById("manual-event-input") as HTMLInputElement 
 const manualSendBtn = document.getElementById("manual-send-btn")!
 const statusMessageEl = document.getElementById("status-message")!
-const schemaFileInput = document.getElementById("schema-file-input") as HTMLInputElement
 const reloadBtn = document.getElementById("reload-btn")!
 const reloadStatusEl = document.getElementById("reload-status")!
 
@@ -22,8 +22,11 @@ async function handleSendEvent(eventName: string) {
         if (!current) return
 
     const response = await api.sendEvent(current.sessionId, eventName)
-        store.setState(response.state)
-            statusMessageEl.textContent = response.message
+
+    const statusText = response.ok ? 'Успех' : 'Ошибка'
+        store.addHistory(`[${statusText}] Событие "${eventName}" -> состояние "${response.state.currentStateId}" (${response.message})`)
+            store.setState(response.state)
+                statusMessageEl.textContent = response.message
         
         if (!response.ok) {
             statusMessageEl.style.color = 'red'
@@ -52,6 +55,17 @@ store.subscribe((state: StateView) => {
                 () => handleSendEvent(tr.event))
                 transitionsListEl.append(btn)
     }
+
+    historyEl.replaceChildren()
+
+    const histIter = new Iterator<string>(store.getHistory())
+
+        while (histIter.hasNext()) {
+            const itemText = histIter.next()
+            const li = document.createElement('li')
+                li.textContent = itemText
+                    historyEl.append(li)
+        }
 })
 
 manualSendBtn.addEventListener('click', () => {
@@ -63,19 +77,13 @@ manualSendBtn.addEventListener('click', () => {
 })
 
 reloadBtn.addEventListener('click', async () => {
-    const file = schemaFileInput.files?.[0]
-
-        if (!file) return
-
-        const text = await file.text()
-
-        const res = await api.reloadSchema(text, file.name)
-            reloadStatusEl.textContent = res.message
+    const res = await api.reloadSchema('schema-v2.json')
+        reloadStatusEl.textContent = res.message
 })
 
 async function init() {
-  const initialState = await api.startSession()
-    store.setState(initialState)
+    const initialState = await api.startSession()
+        store.setState(initialState)
 }
 
 init()

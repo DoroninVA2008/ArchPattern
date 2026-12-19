@@ -10,10 +10,12 @@ console.log('Всего узлов в HashMap:', states.size)
 
 const state1 = states.get(initialStateId)!
 const nextId = state1.handleEvent('login')
-console.log('После события "login" перешли в состояние:', nextId)
 
-try {
-  state1.handleEvent('logout')
-} catch (err: any) {
-  console.log('Ожидаемая ошибка при неверном событии:', err.message)
-}
+    console.log('После события "login" перешли в состояние:', nextId)
+
+    try {
+        state1.handleEvent('logout')
+    } 
+        catch (err: any) {
+            console.log('Ожидаемая ошибка при неверном событии:', err.message)
+        }

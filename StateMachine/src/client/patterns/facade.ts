@@ -1,4 +1,4 @@
-import type { StateView, WorkResponse } from '../shared/types'
+import type { StateView, WorkResponse } from '../../shared/types'
 
 export class Facade {
     private baseUrl: string = 'http://localhost:8080/api'
@@ -7,6 +7,7 @@ export class Facade {
         const res = await fetch(`${this.baseUrl}/session`, { 
             method: 'POST' 
         })
+
             return res.json()
     }
 
@@ -16,15 +17,17 @@ export class Facade {
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ sessionId, event }), 
         })
+
             return res.json()
     }
 
-    async reloadSchema(schemaText: string, schemaName: string): Promise<{ ok: boolean; message: string }> {
+    async reloadSchema(schemaName: string): Promise<{ ok: boolean; message: string }> {
         const res = await fetch(`${this.baseUrl}/reload`, { 
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ schemaText, schemaName }), 
+            body: JSON.stringify({ schemaName }), 
         })
+
             return res.json()
     }
 }

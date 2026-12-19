@@ -26,13 +26,13 @@ export class State {
             return target
     }
 
-      public getAvailableTransitions(): Transition[] {
+    getAvailableTransitions(): Transition[] {
         const result: Transition[] = []
         let i = 0
 
         this.transitions.forEach((target, event) => {
             result[i] = { event, target }
-            i++
+                i++
         })
 
         return result

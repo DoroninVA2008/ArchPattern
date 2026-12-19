@@ -1,16 +1,35 @@
 import { State } from './patterns/state'
 
 export function parseSchema(schemaText: string): { initialStateId: string; states: Map<string, State> } {
+    if (schemaText.trim().startsWith('{')) {
+        const data = JSON.parse(schemaText)
+        const states = new Map<string, State>()
+
+        for (let i = 0; i < data.states.length; i++) {
+            const state = data.states[i]
+            const node = new State(state.id)
+
+            for (let j = 0; j < state.transitions.length; j++) {
+                const transition = state.transitions[j]
+                    node.addTransition(transition.event, transition.target)
+            }
+
+            states.set(state.id, node)
+        }
+
+        return { initialStateId: data.initialStateId, states }
+    }
+
     const schemaLines = schemaText.split(/\r?\n/)
     const lines: string[] = []
     let count = 0
 
-    for (const schemaLine of schemaLines) {
-        const cleanLine = schemaLine.trim()
+    for (let i = 0; i < schemaLines.length; i++) {
+        const cleanLine = schemaLines[i].trim()
 
         if (cleanLine !== '') {
             lines[count] = cleanLine
-            count++
+                count++
         }
     }
 
@@ -25,18 +44,21 @@ export function parseSchema(schemaText: string): { initialStateId: string; state
         if (!states.has(id)) {
             const node = new State(id)
                 states.set(id, node)
-        } 
+        }
+
             return states.get(id)!
     }
 
-    for (const line of lines) {
-        const parts = line.split(':').map(p => p.trim())
-	
-        if (parts.length !== 3 || !parts[0] || !parts[1] || !parts[2]) {
-            throw new Error(`Формат неверный в строке: "${line}"`)
-        }
+    for (let i = 0; i < lines.length; i++) {
+        const line = lines[i]
+        const parts = line.split(':')
+	    const source = parts[0].trim()
+        const event = parts[1].trim()
+        const target = parts[2].trim()
 
-	    const [source, event, target] = parts
+            if (parts.length !== 3 || !source || !event || !target) {
+                throw new Error(`Формат неверный в строке: "${line}"`)
+            }
 
             if (!initialStateId) {
                 initialStateId = source

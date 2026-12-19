@@ -1,0 +1,18 @@
+{
+  "initialStateId": "1",
+  "states": [
+    {
+      "id": "1",
+      "transitions": [
+        { "event": "login", "target": "2" }
+      ]
+    },
+    {
+      "id": "2",
+      "transitions": [
+        { "event": "show", "target": "2" },
+        { "event": "logout", "target": "1" }
+      ]
+    }
+  ]
+}

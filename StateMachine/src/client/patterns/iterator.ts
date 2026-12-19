@@ -1,14 +1,12 @@
-import type { Transition } from '../shared/types'
-
-export class Iterator {
-    private items: Transition[]
+export class Iterator<T> {
+    private items: T[]
     private index: number = 0
 
     hasNext(): boolean { 
         return this.index < this.items.length 
     }
 
-    next(): Transition {
+    next(): T {
         const item = this.items[this.index]
             this.index++ 
                 return item
@@ -18,7 +16,7 @@ export class Iterator {
         this.index = 0
     }
 
-    constructor (items: Transition[] = []) {
+    constructor (items: T[] = []) {
         this.items = items || []
     }
 }

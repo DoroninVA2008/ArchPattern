@@ -1,10 +1,11 @@
 import http from 'node:http'
 import fs from 'node:fs'
 import crypto from 'node:crypto'
-import { Command, Executor } from './patterns/command'
+import { Command } from './patterns/command'
+import { Strangler } from './patterns/strangler'
 
 const initialText = fs.readFileSync('schemas/scheme-v1.txt', 'utf-8')
-const executor = new Executor(initialText, 'scheme-v1.txt')
+const executor = new Strangler(initialText, 'scheme-v1.txt')
 
 function readBody(req: http.IncomingMessage): Promise<any> {
     return new Promise((resolve, reject) => {
@@ -67,11 +68,13 @@ const server = http.createServer(async (req, res) => {
 
         if (req.method === 'POST' && req.url === '/api/reload') {
             const body = await readBody(req)
-                executor.reloadSchema(body.schemaText, body.schemaName || 'uploaded-schema')
-                    res.writeHead(200)
-                    res.end(JSON.stringify({ ok: true, message: 'Схема перезагружена' }))
+            const fileName = body.schemaName || 'schema-v2.json'
+            const schemaText = fs.readFileSync('schemas/' + fileName, 'utf-8')
+                executor.reloadSchema(schemaText, fileName)
+                res.writeHead(200)
+                res.end(JSON.stringify({ ok: true, message: 'Схема ' + fileName + ' загружена с сервера' }))
 
-                        return
+                    return
         }
             else {
                 res.writeHead(404)
