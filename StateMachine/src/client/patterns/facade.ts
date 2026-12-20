@@ -11,6 +11,16 @@ export class Facade {
             return res.json()
     }
 
+    async cloneSession(sessionId: string): Promise<StateView> {
+        const res = await fetch(`${this.baseUrl}/clone`, { 
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ sessionId }), 
+        })
+
+            return res.json()
+    }
+
     async sendEvent(sessionId: string, event: string): Promise<WorkResponse> {
         const res = await fetch(`${this.baseUrl}/work`, { 
             method: 'POST',

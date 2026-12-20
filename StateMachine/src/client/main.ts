@@ -6,11 +6,12 @@ import { ObServer } from './patterns/observer'
 const sessionInfoEl = document.getElementById("session-info")!
 const currentStateEl = document.getElementById("current-state")!
 const transitionsListEl = document.getElementById("transitions-list")!
-const historyEl = document.getElementById('history-list')!
+const historyEl = document.getElementById("history-list")!
 const manualInputEl = document.getElementById("manual-event-input") as HTMLInputElement 
 const manualSendBtn = document.getElementById("manual-send-btn")!
 const statusMessageEl = document.getElementById("status-message")!
 const reloadBtn = document.getElementById("reload-btn")!
+const cloneBtn = document.getElementById("clone-btn")!
 const reloadStatusEl = document.getElementById("reload-status")!
 
 const api = new Facade()
@@ -79,6 +80,16 @@ manualSendBtn.addEventListener('click', () => {
 reloadBtn.addEventListener('click', async () => {
     const res = await api.reloadSchema('schema-v2.json')
         reloadStatusEl.textContent = res.message
+})
+
+cloneBtn.addEventListener('click', async () => {
+    const current = store.getState()
+
+        if (!current) return
+
+        const clonedState = await api.cloneSession(current.sessionId)
+            store.addHistory(`Создан клон сессии ${clonedState.sessionId} в состоянии "${clonedState.currentStateId}"`)
+            store.setState(clonedState)
 })
 
 async function init() {

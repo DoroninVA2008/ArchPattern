@@ -27,9 +27,19 @@ export class Process {
             sessionId: this.sessionId, 
                 schemaVersion: this.schemaVersion, 
                     schemaName: this.schemaName,
-                            currentStateId: this.currentStateId,
-                                availableTransitions: node.getAvailableTransitions()
+                        currentStateId: this.currentStateId,
+                            availableTransitions: node.getAvailableTransitions()
         }
+    }
+
+    public clone(newSessionId: string): Process {
+        return new Process(
+            newSessionId,
+            this.schemaVersion,
+            this.schemaName,
+            this.states,
+            this.currentStateId
+        )
     }
 }
 
@@ -47,6 +57,12 @@ export class ProtoType {
     }
 
     public clone(sessionId: string): Process {
-        return new Process(sessionId, this.version, this.name, this.states, this.initialStateId)
+        return new Process(
+            sessionId,
+            this.version,
+            this.name,
+            this.states,
+            this.initialStateId
+        )
     }
 }

@@ -33,6 +33,15 @@ export class Strangler {
             }
     }
 
+    cloneSession(oldSessionId: string, newSessionId: string): StateView {
+        const original = this.getSession(oldSessionId)
+        const copy = original.clone(newSessionId)
+
+            this.sessions.set(newSessionId, copy)
+
+                return copy.getView()
+    }
+
     work(instance: Process, command: Command): WorkResponse {
         const currentNode = instance.states.get(instance.currentStateId)
 

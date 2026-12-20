@@ -4,8 +4,8 @@ import crypto from 'node:crypto'
 import { Command } from './patterns/command'
 import { Strangler } from './patterns/strangler'
 
-const initialText = fs.readFileSync('schemas/scheme-v1.txt', 'utf-8')
-const executor = new Strangler(initialText, 'scheme-v1.txt')
+const initialText = fs.readFileSync('schemas/schema-v1.json', 'utf-8')
+const executor = new Strangler(initialText, 'schema-v1.json')
 
 function readBody(req: http.IncomingMessage): Promise<any> {
     return new Promise((resolve, reject) => {
@@ -62,6 +62,16 @@ const server = http.createServer(async (req, res) => {
             const result = executor.work(instance, command)
                 res.writeHead(200)
                 res.end(JSON.stringify(result))
+
+                    return
+        }
+
+        if (req.method === 'POST' && req.url === '/api/clone') {
+            const body = await readBody(req)
+            const newSessionId = crypto.randomUUID()
+            const view = executor.cloneSession(body.sessionId, newSessionId)
+                res.writeHead(200)
+                res.end(JSON.stringify(view))
 
                     return
         }
