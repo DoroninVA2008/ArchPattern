@@ -1,6 +1,7 @@
 import http from 'node:http'
 import fs from 'node:fs'
 import crypto from 'node:crypto'
+import path from 'node:path'
 import { Command } from './patterns/command'
 import { Strangler } from './patterns/strangler'
 
@@ -43,6 +44,24 @@ const server = http.createServer(async (req, res) => {
         res.end()
         
             return
+    }
+
+    if (req.method === 'GET') {
+        const urlPath = req.url === '/' ? '/index.html' : req.url!
+        const filePath = path.join('dist', urlPath)
+
+        if (fs.existsSync(filePath)) {
+            if (filePath.endsWith('.html')) res.setHeader('Content-Type', 'text/html; charset=utf-8')
+
+                else if (filePath.endsWith('.js')) res.setHeader('Content-Type', 'application/javascript; charset=utf-8')
+
+                    else if (filePath.endsWith('.css')) res.setHeader('Content-Type', 'text/css; charset=utf-8')
+
+                        res.writeHead(200)
+                        res.end(fs.readFileSync(filePath))
+
+                            return
+        }
     }
 
     try {

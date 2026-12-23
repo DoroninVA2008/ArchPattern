@@ -28,6 +28,7 @@ export class Strangler {
         if (!instance) {
             throw new Error('Сессия не найдена')
         }
+
             else {
                 return instance
             }
@@ -64,13 +65,13 @@ export class Strangler {
                 }
         }
 
-        catch (err: any) { 
-            return { 
-                ok: false, 
-                    message: err.message, 
-                        state: instance.getView()
+            catch (err: any) { 
+                return { 
+                    ok: false, 
+                        message: err.message, 
+                            state: instance.getView()
+                }
             }
-        }
     }
 
     reloadSchema(newSchemaText: string, newSchemaName: string): void {
