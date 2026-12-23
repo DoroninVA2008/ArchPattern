@@ -66,7 +66,7 @@ export function parseSchema(schemaText: string): { initialStateId: string; state
 	
             getOrCreateState(source).addTransition(event, target) 
             getOrCreateState(target)
-        }
+    }
 
     return { initialStateId, states }
 }

@@ -33,6 +33,12 @@ export class Strangler {
             }
     }
 
+    getSessionView(sessionId: string): StateView {
+        const instance = this.getSession(sessionId)
+
+            return instance.getView()
+    }
+
     cloneSession(oldSessionId: string, newSessionId: string): StateView {
         const original = this.getSession(oldSessionId)
         const copy = original.clone(newSessionId)

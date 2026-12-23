@@ -31,6 +31,16 @@ export class Facade {
             return res.json()
     }
 
+    async getSessionState(sessionId: string): Promise<StateView> {
+        const res = await fetch(`${this.baseUrl}/state`, { 
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ sessionId }), 
+        })
+
+            return res.json()
+    }
+
     async reloadSchema(schemaName: string): Promise<{ ok: boolean; message: string }> {
         const res = await fetch(`${this.baseUrl}/reload`, { 
             method: 'POST',

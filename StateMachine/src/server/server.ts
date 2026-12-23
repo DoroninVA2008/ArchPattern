@@ -75,6 +75,15 @@ const server = http.createServer(async (req, res) => {
 
                     return
         }
+        
+        if (req.method === 'POST' && req.url === '/api/state') {
+            const body = await readBody(req)
+            const view = executor.getSessionView(body.sessionId)
+                res.writeHead(200)
+                res.end(JSON.stringify(view))
+
+                    return
+        }
 
         if (req.method === 'POST' && req.url === '/api/reload') {
             const body = await readBody(req)
